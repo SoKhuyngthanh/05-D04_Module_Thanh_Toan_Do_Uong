@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module Thanh toán đồ uống</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/davidshimjs-qrcodejs@0.0.2/qrcode.min.js"></script>
+
+    <style>
+        /* CSS GIAO DIỆN */
+        :root { --mau-nen: #f7f8fc; --mau-trang: #ffffff; --mau-chu-chinh: #0a1e42; --mau-vien: #dfe1e6; --mau-den: #000000; --mau-xanh-la: #28a745; --mau-do: #dc3545; --mau-gradient: linear-gradient(90deg, #6559ff, #473bff); }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--mau-nen); color: var(--mau-chu-chinh); margin: 0; padding: 2rem; }
+        .container-gio-hang { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; max-width: 1200px; margin: auto; }
+        .danh-sach-san-pham, .tom-tat-don-hang { background: var(--mau-trang); border-radius: 12px; padding: 1.5rem 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .header-gio-hang { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--mau-vien); padding-bottom: 1rem; margin-bottom: 1rem; }
+        .header-gio-hang h1 { font-size: 1.5rem; margin: 0; }
+        
+        .san-pham { display: grid; grid-template-columns: auto 80px 1fr 120px 100px auto; gap: 1.5rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--mau-vien); }
+        .san-pham:last-child { border-bottom: none; }
+        .san-pham img { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; }
+        .thong-tin-san-pham h4 { margin: 0 0 0.25rem; font-size: 1rem; font-weight: 600; }
+        .mo-ta-san-pham { margin: 0; font-size: 0.875rem; color: #5e6c84; }
+        .gia-san-pham { font-weight: 500; color: #5e6c84; margin: 0.5rem 0 0; }
+        .dieu-khien-so-luong { display: flex; align-items: center; justify-content: center; background-color: var(--mau-nen); border-radius: 20px; }
+        .dieu-khien-so-luong button { background: none; border: none; cursor: pointer; font-size: 1.2rem; padding: 0.5rem 0.75rem; }
+        .so-luong { font-weight: 600; padding: 0 0.5rem; }
+        .tong-tien-san-pham { font-weight: 600; font-size: 1.1rem; text-align: right; }
+        .btn-xoa-san-pham { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #5e6c84; transition: color 0.2s; }
+        .btn-xoa-san-pham:hover { color: #ff5630; }
+        
+        .checkbox-container { display: inline-block; }
+        .checkbox-san-pham { display: none; }
+        .checkbox-san-pham + label { display: inline-block; width: 22px; height: 22px; border: 2px solid var(--mau-vien); border-radius: 6px; cursor: pointer; position: relative; }
+        .checkbox-san-pham:checked + label { background-color: var(--mau-den); border-color: var(--mau-den); }
+        .checkbox-san-pham:checked + label::after { content: '✔'; font-size: 14px; color: var(--mau-trang); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        
+        .trang-thai-san-pham { font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; color: white; display: inline-block; margin-top: 4px; }
+        .chua-thanh-toan { background-color: var(--mau-do); }
+        .da-thanh-toan { background-color: var(--mau-xanh-la); }
+        .san-pham[data-trang-thai="da"] .checkbox-container { visibility: hidden; }
+        .san-pham[data-trang-thai="da"] .dieu-khien-so-luong button { pointer-events: none; color: #ccc; }
+
+        .tom-tat-don-hang { position: sticky; top: 2rem; }
+        .chi-tiet-gia div { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+        .chi-tiet-gia .tong-cong { font-size: 1.1rem; font-weight: 600; border-top: 1px solid var(--mau-vien); padding-top: 1.5rem; }
+        .btn-thanh-toan { width: 100%; padding: 1rem; background: var(--mau-gradient); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 1rem; }
+        .btn-thanh-toan:disabled { background: #ccc; cursor: not-allowed; }
+        #thong-bao-chon-mon { color: #ff5630; text-align: center; font-size: 0.875rem; margin-top: 1rem; }
+        .hidden { display: none; }
+
+        /* MODAL */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center; }
+        .modal-content { background-color: var(--mau-nen); width: 100%; max-width: 400px; border-radius: 12px; position: relative; padding: 20px; text-align: center; }
+        .close-button { position: absolute; right: 15px; top: 10px; font-size: 1.5rem; cursor: pointer; border: none; background: none; }
+        
+        #qr-image { display: none; margin: 0 auto 1rem; border-radius: 8px; border: 1px solid var(--mau-vien); max-width: 100%; height: auto; }
+        .qr-placeholder { width: 200px; height: 200px; background: #eee; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+        
+        .order-code { font-weight: bold; color: var(--mau-chu-chinh); margin-bottom: 10px; display: block; font-size: 1.1rem; }
+
+        .progress-box { margin-top: 10px; padding: 10px; background: #e9ecef; border-radius: 8px; text-align: left; }
+        .progress-bar { height: 10px; background: #ccc; border-radius: 5px; overflow: hidden; margin-top: 5px; }
+        .progress-fill { height: 100%; background: var(--mau-xanh-la); width: 0%; transition: width 0.3s ease; }
+        .paid-amount { font-weight: bold; color: var(--mau-xanh-la); }
+
+        .loading-container { text-align: center; margin-top: 15px; }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #6559ff; border-radius: 50%; width: 25px; height: 25px; animation: spin 1s linear infinite; margin: 0 auto 5px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .waiting-text { font-size: 0.9rem; color: #666; font-style: italic; }
+
+        /* --- SUCCESS OVERLAY (ĐÃ FIX LỖI DẤU TÍCH ĐEN) --- */
+        .success-overlay, .fail-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); justify-content: center; align-items: center; z-index: 2000; }
+        
+        /* Dùng Flexbox để căn giữa icon và chữ */
+        .success-box { 
+            background-color: white; padding: 30px 40px; border-radius: 12px; text-align: center; 
+            transform: scale(0.9); animation: zoomIn 0.3s ease-out forwards;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        @keyframes zoomIn { to { transform: scale(1); } }
+        .success-box h2 { margin-top: 15px; font-size: 1.5rem; color: #28a745; }
+
+        /* Vòng tròn xanh */
+        .checkmark { 
+            width: 80px; height: 80px; border-radius: 50%; display: block; stroke-width: 2; stroke: #fff; 
+            stroke-miterlimit: 10; margin: 0 auto; box-shadow: inset 0px 0px 0px #28a745; 
+            animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both; 
+        }
+        .checkmark__circle { 
+            stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 2; stroke-miterlimit: 10; 
+            stroke: #28a745; fill: none; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; 
+        }
+        .checkmark__check { 
+            transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48; 
+            stroke: #ffffff !important; /* FIX CỨNG MÀU TRẮNG */
+            stroke-width: 3; animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards; 
+        }
+
+        /* Error Style */
+        .checkmark.error { box-shadow: inset 0px 0px 0px #dc3545; animation: fill-error .4s ease-in-out .4s forwards, shake .5s ease-in-out .9s both; }
+        .checkmark__circle.error { stroke: #dc3545; }
+        .checkmark__check.error { stroke: #ffffff !important; }
+        
+        @keyframes stroke { 100% { stroke-dashoffset: 0; } } 
+        @keyframes scale { 0%, 100% { transform: none; } 50% { transform: scale3d(1.1, 1.1, 1); } } 
+        @keyframes fill { 100% { box-shadow: inset 0px 0px 0px 50px #28a745; } }
+        @keyframes fill-error { 100% { box-shadow: inset 0px 0px 0px 50px #dc3545; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); } 20%, 40%, 60%, 80% { transform: translateX(5px); } }
+    </style>
+</head>
+<body>
+
+    <main class="container-gio-hang">
+        <section class="danh-sach-san-pham">
+            <header class="header-gio-hang"><h1>Giỏ hàng</h1><span id="so-luong-muc">3 món</span></header>
+            
+            <article class="san-pham" data-id="1" data-trang-thai="chua">
+                <div class="checkbox-container"><input type="checkbox" id="check-1" class="checkbox-san-pham" checked><label for="check-1"></label></div>
+                <img src="/images/tra_sua_tran_chau.jpg" alt="Trà sữa" onerror="this.src='https://via.placeholder.com/80'">
+                <div class="thong-tin-san-pham">
+                    <h4>Trà Sữa Trân Châu</h4>
+                    <div class="trang-thai-san-pham chua-thanh-toan">Chưa thanh toán</div>
+                    <p class="gia-san-pham" data-gia="2000">2,000đ</p>
+                </div>
+                <div class="dieu-khien-so-luong"><button class="btn-giam">-</button><span class="so-luong">1</span><button class="btn-tang">+</button></div>
+                <div class="tong-tien-san-pham">2,000đ</div><button class="btn-xoa-san-pham">&times;</button>
+            </article>
+
+            <article class="san-pham" data-id="2" data-trang-thai="chua">
+                <div class="checkbox-container"><input type="checkbox" id="check-2" class="checkbox-san-pham" checked><label for="check-2"></label></div>
+                <img src="/images/ca_phe_sua.jpg" alt="Cà phê" onerror="this.src='https://via.placeholder.com/80'">
+                <div class="thong-tin-san-pham">
+                    <h4>Cà Phê Sữa Đá</h4>
+                    <div class="trang-thai-san-pham chua-thanh-toan">Chưa thanh toán</div>
+                    <p class="gia-san-pham" data-gia="3000">3,000đ</p>
+                </div>
+                <div class="dieu-khien-so-luong"><button class="btn-giam">-</button><span class="so-luong">1</span><button class="btn-tang">+</button></div>
+                <div class="tong-tien-san-pham">3,000đ</div><button class="btn-xoa-san-pham">&times;</button>
+            </article>
+
+            <article class="san-pham" data-id="3" data-trang-thai="chua">
+                <div class="checkbox-container"><input type="checkbox" id="check-3" class="checkbox-san-pham" checked><label for="check-3"></label></div>
+                <img src="/images/nuoc_ep.jpg" alt="Nước ép" onerror="this.src='https://via.placeholder.com/80'">
+                <div class="thong-tin-san-pham">
+                    <h4>Nước Ép Cam Vắt</h4>
+                    <div class="trang-thai-san-pham chua-thanh-toan">Chưa thanh toán</div>
+                    <p class="gia-san-pham" data-gia="2000">2,000đ</p>
+                </div>
+                <div class="dieu-khien-so-luong"><button class="btn-giam">-</button><span class="so-luong">1</span><button class="btn-tang">+</button></div>
+                <div class="tong-tien-san-pham">2,000đ</div><button class="btn-xoa-san-pham">&times;</button>
+            </article>
+        </section>
+
+        <aside class="tom-tat-don-hang">
+            <h2>Tóm tắt đơn hàng</h2>
+            <div class="chi-tiet-gia">
+                <div><span>Tạm tính</span><span id="tam-tinh">7,000đ</span></div>
+                <div><span>Phí giao hàng</span><span>1,000đ</span></div>
+                <div class="tong-cong"><span>Tổng cộng</span><span id="tong-cong">8,000đ</span></div>
+            </div>
+            <p id="thong-bao-chon-mon" class="hidden">Vui lòng chọn một món để thanh toán</p>
+            <button id="nut-thanh-toan" class="btn-thanh-toan">Thanh toán</button>
+        </aside>
+    </main>
+    
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-button">&times;</button>
+            <h3>Thanh toán VietQR</h3>
+            <p style="margin-bottom: 10px; color: #555;">Quét mã bằng App Ngân hàng</p>
+            
+            <div class="qr-placeholder" id="qr-placeholder"><div class="spinner"></div></div>
+            <img id="qr-image" src="" alt="QR Code" width="250" />
+            
+            <span id="order-code-text" class="order-code"></span>
+
+            <div id="payment-progress" class="progress-box" style="display: none;">
+                <p style="font-size: 0.9rem; margin: 0;">Đã thanh toán: <span id="paid-text" class="paid-amount">0đ</span></p>
+                <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+                <p style="font-size: 0.8rem; color: #d63384; margin-top: 5px;">⚠️ Vui lòng chuyển thêm phần còn thiếu.</p>
+            </div>
+
+            <div class="loading-container">
+                <div class="spinner" style="width: 20px; height: 20px;"></div>
+                <div class="waiting-text">Đang chờ tiền về tài khoản...</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-overlay" class="success-overlay">
+        <div class="success-box">
+            <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none" />
+                <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+            </svg>
+            <h2 style="color: #28a745;">Thanh toán thành công!</h2>
+        </div>
+    </div>
+
+    <div id="fail-overlay" class="fail-overlay">
+        <div class="success-box">
+            <svg class="checkmark error" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                <circle class="checkmark__circle error" cx="26" cy="26" r="25" fill="none" />
+                <path class="checkmark__check error" fill="none" d="M16 16 L36 36 M36 16 L16 36" />
+            </svg>
+            <h2 style="color: #dc3545;">Thanh toán thất bại!</h2>
+            <p id="fail-reason" style="color: #666; font-size: 0.9rem;">Giao dịch bị lỗi.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const PHI_GIAO_HANG = 1000;
+            const dinhDangTien = (soTien) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(soTien);
+
+            let danhSachDangThanhToan = [];
+            let currentDonHangId = null;
+            let pollingInterval = null;
+            let networkErrorCount = 0;
+
+            const capNhatGioHang = () => {
+                const tatCaSanPham = document.querySelectorAll('.san-pham');
+                let tongTienTamTinh = 0;
+                let soMucDuocChon = 0;
+                
+                tatCaSanPham.forEach(sanPham => {
+                    const checkbox = sanPham.querySelector('.checkbox-san-pham');
+                    const gia = parseInt(sanPham.querySelector('.gia-san-pham').dataset.gia);
+                    const soLuong = parseInt(sanPham.querySelector('.so-luong').textContent);
+                    sanPham.querySelector('.tong-tien-san-pham').textContent = dinhDangTien(gia * soLuong);
+                    
+                    if (checkbox.checked && sanPham.dataset.trangThai === 'chua') {
+                        tongTienTamTinh += gia * soLuong;
+                        soMucDuocChon++;
+                    }
+                });
+
+                document.getElementById('tam-tinh').textContent = dinhDangTien(tongTienTamTinh);
+                const tongCong = (tongTienTamTinh > 0) ? (tongTienTamTinh + PHI_GIAO_HANG) : 0;
+                document.getElementById('tong-cong').textContent = dinhDangTien(tongCong);
+                document.getElementById('so-luong-muc').textContent = `${tatCaSanPham.length} món`;
+                
+                const nutThanhToan = document.getElementById('nut-thanh-toan');
+                const thongBao = document.getElementById('thong-bao-chon-mon');
+                
+                if (soMucDuocChon > 0) {
+                    nutThanhToan.disabled = false;
+                    thongBao.classList.add('hidden');
+                } else {
+                    nutThanhToan.disabled = true;
+                    if(document.querySelectorAll('.san-pham[data-trang-thai="chua"]').length > 0) thongBao.classList.remove('hidden');
+                    else thongBao.classList.add('hidden');
+                }
+                
+                if (document.querySelectorAll('.san-pham[data-trang-thai="chua"]').length === 0) {
+                    nutThanhToan.disabled = true;
+                    nutThanhToan.textContent = "Tất cả sản phẩm đã thanh toán";
+                }
+            };
+
+            const xuLyThanhToanThanhCong = () => {
+                clearInterval(pollingInterval);
+                document.getElementById('payment-modal').style.display = 'none';
+                document.getElementById('success-overlay').style.display = 'flex';
+                
+                setTimeout(() => {
+                    danhSachDangThanhToan.forEach(checkbox => {
+                        const sanPham = checkbox.closest('.san-pham');
+                        sanPham.dataset.trangThai = 'da'; 
+                        const trangThaiDiv = sanPham.querySelector('.trang-thai-san-pham');
+                        trangThaiDiv.textContent = 'Đã thanh toán';
+                        trangThaiDiv.classList.replace('chua-thanh-toan', 'da-thanh-toan');
+                        checkbox.checked = false; 
+                    });
+                    document.getElementById('success-overlay').style.display = 'none';
+                    capNhatGioHang();
+                }, 2500);
+            }
+
+            const xuLyThatBai = (lyDo) => {
+                clearInterval(pollingInterval);
+                document.getElementById('payment-modal').style.display = 'none';
+                document.getElementById('fail-reason').textContent = lyDo || "Giao dịch không thành công.";
+                document.getElementById('fail-overlay').style.display = 'flex';
+                setTimeout(() => { document.getElementById('fail-overlay').style.display = 'none'; }, 3000);
+            }
+
+            const batDauKiemTraThanhToan = (idDonHang, tongTienDonHang) => {
+                if (pollingInterval) clearInterval(pollingInterval);
+                networkErrorCount = 0;
+                
+                pollingInterval = setInterval(async () => {
+                    try {
+                        const response = await fetch(`/api/payment/check-status?donHangId=${idDonHang}`);
+                        networkErrorCount = 0; 
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            
+                            if (data.status === 'Da thanh toan') {
+                                xuLyThanhToanThanhCong();
+                            } 
+                            else if (data.status === 'That bai') {
+                                xuLyThatBai("Số tiền chuyển không đủ hoặc lỗi giao dịch.");
+                            }
+                            else {
+                                const daTra = data.daThanhToan || 0;
+                                if (daTra > 0) {
+                                    document.getElementById('payment-progress').style.display = 'block';
+                                    document.getElementById('paid-text').textContent = dinhDangTien(daTra) + " / " + dinhDangTien(tongTienDonHang);
+                                    const phanTram = (daTra / tongTienDonHang) * 100;
+                                    document.getElementById('progress-fill').style.width = phanTram + "%";
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        networkErrorCount++;
+                        if (networkErrorCount >= 5) xuLyThatBai("Mất kết nối mạng! Vui lòng kiểm tra lại đường truyền.");
+                    }
+                }, 2000);
+            };
+
+            const khoiTaoSuKien = () => {
+                const khuVucSanPham = document.querySelector('.danh-sach-san-pham');
+                khuVucSanPham.addEventListener('click', function (event) {
+                    const el = event.target;
+                    const sanPham = el.closest('.san-pham');
+                    if (!sanPham) return;
+                    if (el.matches('.btn-tang')) { const sl = sanPham.querySelector('.so-luong'); sl.textContent = parseInt(sl.textContent) + 1; capNhatGioHang(); }
+                    if (el.matches('.btn-giam')) { const sl = sanPham.querySelector('.so-luong'); let v = parseInt(sl.textContent); if(v > 1) { sl.textContent = v - 1; capNhatGioHang(); } }
+                    if (el.matches('.btn-xoa-san-pham')) { sanPham.remove(); capNhatGioHang(); }
+                });
+                
+                khuVucSanPham.addEventListener('change', (e) => { if (e.target.matches('.checkbox-san-pham')) capNhatGioHang(); });
+
+                document.querySelector('.close-button').addEventListener('click', () => {
+                    document.getElementById('payment-modal').style.display = 'none';
+                    if (pollingInterval) clearInterval(pollingInterval);
+                });
+
+                document.getElementById('nut-thanh-toan').addEventListener('click', async function() {
+                    const soTienText = document.getElementById('tong-cong').textContent.replace(/[^0-9]/g, '');
+                    const soTien = parseInt(soTienText);
+                    danhSachDangThanhToan = document.querySelectorAll('.san-pham[data-trang-thai="chua"] .checkbox-san-pham:checked');
+                    
+                    // --- GỬI TÊN SẢN PHẨM ---
+                    let tenCacMon = [];
+                    danhSachDangThanhToan.forEach(checkbox => {
+                        const sanPham = checkbox.closest('.san-pham');
+                        const ten = sanPham.querySelector('h4').textContent;
+                        const soLuong = sanPham.querySelector('.so-luong').textContent;
+                        tenCacMon.push(`x${soLuong} ${ten}`);
+                    });
+                    const moTaDonHang = tenCacMon.join(', ');
+                    
+                    try {
+                        document.getElementById('qr-placeholder').style.display = 'flex';
+                        document.getElementById('qr-image').style.display = 'none';
+                        document.getElementById('payment-progress').style.display = 'none';
+                        document.getElementById('payment-modal').style.display = 'flex';
+
+                        const res = await fetch('/api/payment/create', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ 
+                                amount: soTien,
+                                orderDescription: moTaDonHang
+                            }),
+                        });
+                        const data = await res.json();
+                        currentDonHangId = data.donHangId;
+                        
+                        document.getElementById('order-code-text').textContent = "Mã đơn hàng: DH" + currentDonHangId;
+
+                        const qrImg = document.getElementById('qr-image');
+                        qrImg.onload = function() {
+                            document.getElementById('qr-placeholder').style.display = 'none';
+                            this.style.display = 'block';
+                        };
+                        qrImg.src = data.paymentUrl;
+                        
+                        batDauKiemTraThanhToan(currentDonHangId, soTien);
+                        
+                    } catch (e) { alert('Lỗi tạo đơn'); }
+                });
+            };
+
+            khoiTaoSuKien();
+            capNhatGioHang();
+        });
+    </script>
+</body>
+</html>

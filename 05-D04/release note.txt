@@ -1,0 +1,48 @@
+RELEASE NOTE  
+Nhóm thực hiện: NHÓM 5 - THANH TOÁN ĐỒ UỐNG
+
+Ngày hoàn thành: [30/11/2025]
+
+1. Giới thiệu
+- Mô-đun Thanh Toán được phát triển nhằm hỗ trợ khách hàng thanh toán đơn hàng
+bằng phương thức VietQR. Hệ thống cho phép tạo mã QR, xác nhận giao dịch và 
+cập nhật trạng thái đơn hàng sau khi thanh toán thành công.
+
+2. Thành viên và tỷ lệ đóng góp
+- Nguyễn Anh Nhật Huy – 25%
+- Nguyễn Đăng Bảo – 25%
+- Phạm Văn Quốc Khanh – 20%
+- Nguyễn Khánh Duy – 15%
+- Trần Đăng Tiệp – 15%
+
+3. Nhiệm vụ cụ thể của từng thành viên
+● Nguyễn Anh Nhật Huy – 25%  
+  - Thiết kế giao diện module thanh toán  
+  - Tích hợp và xử lý thanh toán VietQR (front-end)  
+  - Hiển thị mã QR và hoàn thiện UI/UX  
+
+● Nguyễn Đăng Bảo – 25%  
+  - Liên kết cơ sở dữ liệu vào backend   
+  - Cập nhật trạng thái đơn hàng vào DB  
+  - Viết unit test backend  
+
+● Phạm Văn Quốc Khanh – 20%  
+  - Thiết kế database (bảng thanh_toan, don_hang, chi_tiet_don_hang)  
+  - Tạo file db.sql  
+  - Tối ưu cấu trúc dữ liệu và hỗ trợ liên kết cơ sở dữ liệu vào backend  
+
+● Nguyễn Khánh Duy – 15%  
+  - Viết tài liệu use case và mô tả luồng thanh toán  
+  - Tạo test case kiểm thử chức năng  
+  - Kiểm thử giao diện, API và dữ liệu trong DB  
+
+● Trần Đăng Tiệp – 15%  
+  - Viết file readme.txt và release note.txt  
+  - Chuẩn hoá tài liệu dự án  
+  - Hỗ trợ thiết kế giao diện   
+
+4. Kết luận:
+Toàn bộ thành viên nhóm 05_DO4 đều tham gia và hoàn thành nhiệm vụ được giao.
+Sản phẩm được phát triển dựa trên yêu cầu của giảng viên và đúng phạm vi của 
+module Thanh Toán.
+

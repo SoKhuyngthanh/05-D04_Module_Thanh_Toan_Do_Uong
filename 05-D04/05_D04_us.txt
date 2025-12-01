@@ -1,0 +1,15 @@
+NHÓM 5 - THANH TOÁN ĐỒ UỐNG
+
+Use Case - Module Thanh Toán
+
+1. Khách hàng chọn phương thức thanh toán:
+   - Mô tả: Khách hàng tại trang giỏ hàng chọn sản phẩm và nhấn nút "Thanh toán".
+   - Kết quả: Hệ thống tính toán tổng tiền và tạo mã VietQR động (kèm số tiền và nội dung chuyển khoản). Mã QR được hiển thị trực tiếp trên màn hình (Modal/Popup) để khách hàng quét, không cần chuyển hướng (redirect) sang trang khác.
+2. Xác nhận thanh toán:
+   - Mô tả: Khách hàng quét mã và thực hiện chuyển khoản trên App ngân hàng.
+   - Kết quả: Hệ thống Backend nhận tín hiệu Webhook từ cổng thanh toán trung gian (SePay) ngay khi tiền về tài khoản. Hệ thống kiểm tra số tiền thực nhận:
+     + Cập nhật trạng thái đơn hàng sang 'Đã thanh toán'.
+     + Lưu lịch sử giao dịch chi tiết vào bảng thanh_toan.
+3. Cập nhật trạng thái đơn hàng:
+     + Mô tả: Sau khi Database được cập nhật thành công từ Webhook.
+     + Kết quả: Hệ thống Frontend (đang chạy cơ chế kiểm tra trạng thái ngầm - Polling) sẽ tự động phát hiện trạng thái 'Đã thanh toán' và hiển thị thông báo "Thanh toán thành công" ngay lập tức trên màn hình của khách hàng.
